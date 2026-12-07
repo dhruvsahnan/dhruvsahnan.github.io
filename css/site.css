@@ -305,3 +305,59 @@ a.thing-card:hover .thing-img {
   font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
 .mc-when { color: #555; }
+
+/* ---- Advertisement panel (right column, lg and up) ---- */
+@media (min-width: 1200px) {
+  .allstuffp { max-width: 1320px; }
+}
+
+/* fixed-width right column: 48 px gap + 150 px grid (15 blocks) + 15 px padding each side.
+   The panel scrolls with the page so the full 700 px grid is reachable on short screens. */
+@media (min-width: 992px) {
+  .ad-col { flex: 0 0 228px; max-width: 228px; padding-left: 15px; padding-right: 15px; }
+}
+.ad-panel { text-align: left; margin-left: 48px; } /* gap between main content and the panel; JS subtracts it from the width */
+.ad-label {
+  display: block;
+  height: 20px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #888;
+}
+/* grid of 10x10 px blocks; JS sets the column count from the panel width */
+.ad-grid { display: grid; grid-auto-rows: 10px; }
+.ad-block {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1px solid #e6e6e6;
+  background: #fafafa;
+}
+.ad-block:hover { background: rgba(11, 92, 173, 0.25); }
+
+.ad-grid { cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; }
+.ad-block.selected {
+  background: rgba(11, 92, 173, 0.45);
+  border-color: #0b5cad;
+}
+
+
+/* ---- Advertise page ---- */
+.ad-message { text-align: left; }
+.ad-buttons { text-align: left; margin-top: 20px; }
+.ad-btn,
+a.ad-btn:hover {
+  display: inline-block;
+  margin: 0 8px 10px 0;
+  padding: 8px 18px;
+  border: 1px solid #0b5cad;
+  border-radius: 6px;
+  background: transparent;
+  color: #0b5cad;
+  text-decoration: none;
+}
+a.ad-btn:hover { background: rgba(11, 92, 173, 0.08); }
+a.ad-btn-primary,
+a.ad-btn-primary:hover { background: #0b5cad; color: #fff; }
+a.ad-btn-primary:hover { background: #0b3d7a; border-color: #0b3d7a; }

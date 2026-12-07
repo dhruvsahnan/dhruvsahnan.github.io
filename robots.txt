@@ -1,0 +1,6 @@
+# Crawlers (including AI crawlers) are welcome on this site.
+# To block a specific AI crawler, add a block like:
+#   User-agent: GPTBot
+#   Disallow: /
+User-agent: *
+Allow: /

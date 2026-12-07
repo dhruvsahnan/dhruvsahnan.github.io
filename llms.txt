@@ -1,0 +1,22 @@
+# Dhruv Sahnan
+
+> Personal website of Dhruv Sahnan, a PhD student in Natural Language Processing at MBZUAI, working on automatic fact-checking, news media profiling, and honest, safe and factual AI systems. The site also sells small advertisement blocks.
+
+Most pages are rendered client-side from JSON files in /data, so the JSON files below are the easiest way to read the content.
+
+## Pages
+
+- [Home](https://dhruvsahnan.com/): about, news, publications, responsibilities and teaching
+- [Things](https://dhruvsahnan.com/things.html): technology and things I use every day
+- [McDonald's Tracker](https://dhruvsahnan.com/mcdonalds.html): a map of the countries where I have eaten at McDonald's
+
+## Data
+
+- [About](https://dhruvsahnan.com/data/about.json)
+- [News](https://dhruvsahnan.com/data/news.json)
+- [Publications](https://dhruvsahnan.com/data/publications.json)
+
+## Advertising
+
+- [Advertise](https://dhruvsahnan.com/advertise.html): companies and individuals can advertise on this site. The home page has an "Advertisements" panel made of 10x10 px blocks. A block costs 0.02 USD per month. Drag across blocks in the panel to select a rectangle; the Advertise page then shows the total and links for paying via PayPal and for sending a logo and website by email. Ads are added within 24 hours of receiving the logo and website.
+- The page takes the selection as query parameters: `advertise.html?w=<width in blocks>&h=<height in blocks>&c=<start column>&r=<start row>`. The panel is a fixed grid of 15 columns and 70 rows (150 x 700 px), so columns are 1-15 and rows are 1-70. It is only displayed on screens at least 992 px wide.

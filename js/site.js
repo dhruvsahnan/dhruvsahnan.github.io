@@ -397,7 +397,47 @@
       });
   }
 
+  /** advertise.html: price for the blocks picked in the home-page panel, plus PayPal and email buttons. */
+  function renderAdvertise(data) {
+    var rate = Number(data.price_per_block) || 0;
+    var q = new URLSearchParams(window.location.search);
+    function num(k) {
+      var n = parseInt(q.get(k), 10);
+      return n >= 1 && n <= 1000 ? n : 0;
+    }
+    var w = num('w'), h = num('h'), c = num('c'), r = num('r');
+    var html = heading(data.title || 'Advertise');
+    var message = String(data.message || '').replace('{rate}', rate.toFixed(2)) +
+      (data.after_price ? ' ' + data.after_price : '');
+    html += '<p class="ad-message">' + esc(message).replace(/\n/g, '<br>') + '</p>';
+    if (!(w && h)) {
+      return html + '<p class="ad-message">Select some blocks in the Advertisements panel on the ' +
+        '<a href="index.html">home page</a> first and you will see the total here.</p>';
+    }
+    var blocks = w * h;
+    var total = (blocks * rate).toFixed(2);
+    html += '<p class="ad-message">You selected <b>' + blocks + '</b> block' + (blocks === 1 ? '' : 's') +
+      ' (' + w + ' &times; ' + h + ' blocks, ' + (w * 10) + ' &times; ' + (h * 10) + ' px), so that comes to <b>' +
+      total + ' USD per month</b>.</p>';
+
+    var payUrl = 'https://www.paypal.me/' + encodeURIComponent(data.paypal_user || '') + '/' + total + 'USD';
+    var subject = 'Advertising on your page (' + w + 'x' + h + ' blocks, ' + (w * 10) + 'x' + (h * 10) + ' px' +
+      (c && r ? ', top-left at column ' + c + ', row ' + r : '') + ', ' + total + ' USD/month)';
+    var body = String(data.email_body || '').replace(/\n/g, '\r\n');
+    var mailUrl = 'mailto:' + (data.email || '') + '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+
+    html += '<p class="ad-buttons">' +
+      '<a class="ad-btn ad-btn-primary" href="' + esc(payUrl) + '" target="_blank" rel="noopener">' +
+        '<i class="fab fa-paypal"></i>&nbsp; ' + esc(data.pay_button || 'Pay with PayPal') + '</a> ' +
+      '<a class="ad-btn" href="' + esc(mailUrl) + '" target="_blank">' +
+        '<i class="fas fa-envelope"></i>&nbsp; ' + esc(data.mail_button || 'Send your logo and website') + '</a>' +
+      '</p>';
+    return html;
+  }
+
   var SECTIONS = {
+    advertise: { render: renderAdvertise },
     about: { render: renderAbout },
     things: { render: renderThings },
     mcdonalds: { render: renderMcdonalds },
@@ -501,7 +541,82 @@
     document.head.appendChild(s);
   }
 
+  // Right-hand advertisement panel: a grid of 10x10 px blocks sized to the column and window.
+  function initAds() {
+    var el = document.getElementById('ads');
+    if (!el) return;
+    var BLOCK = 10;
+    var COLS = 15, ROWS = 70; // fixed grid size on every viewport (150 x 700 px)
+    var grid = { cols: COLS, rows: ROWS };
+    var drag = null; // { start: {c, r}, end: {c, r} } while the mouse is down
+    function build() {
+      var cells = new Array(COLS * ROWS + 1).join('<div class="ad-block"></div>');
+      el.style.width = COLS * BLOCK + 'px';
+      el.innerHTML = '<span class="ad-label">Advertisements</span>' +
+        '<div class="ad-grid" style="grid-template-columns:repeat(' + COLS + ',' + BLOCK + 'px)">' + cells + '</div>';
+    }
+    // ---- drag to select blocks, then open an email ----
+    function cellAt(e) {
+      var g = el.querySelector('.ad-grid');
+      var r = g.getBoundingClientRect();
+      return {
+        c: Math.min(grid.cols - 1, Math.max(0, Math.floor((e.clientX - r.left) / BLOCK))),
+        r: Math.min(grid.rows - 1, Math.max(0, Math.floor((e.clientY - r.top) / BLOCK)))
+      };
+    }
+    function box() {
+      return {
+        c0: Math.min(drag.start.c, drag.end.c), c1: Math.max(drag.start.c, drag.end.c),
+        r0: Math.min(drag.start.r, drag.end.r), r1: Math.max(drag.start.r, drag.end.r)
+      };
+    }
+    function paint() {
+      var cells = el.querySelector('.ad-grid').children;
+      var b = drag ? box() : null;
+      for (var i = 0; i < cells.length; i++) {
+        var c = i % grid.cols, r = Math.floor(i / grid.cols);
+        var on = !!b && c >= b.c0 && c <= b.c1 && r >= b.r0 && r <= b.r1;
+        if (cells[i].classList.contains('selected') !== on) cells[i].classList.toggle('selected', on);
+      }
+    }
+    // Hand the selection to advertise.html, which shows the price and the PayPal / email buttons
+    function openAdvertisePage(b) {
+      var q = 'w=' + (b.c1 - b.c0 + 1) + '&h=' + (b.r1 - b.r0 + 1) + '&c=' + (b.c0 + 1) + '&r=' + (b.r0 + 1);
+      window.location.href = 'advertise.html?' + q;
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !e.target.closest('.ad-grid')) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      var cell = cellAt(e);
+      drag = { start: cell, end: cell };
+      paint();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var cell = cellAt(e);
+      if (cell.c === drag.end.c && cell.r === drag.end.r) return;
+      drag.end = cell;
+      paint();
+    });
+    el.addEventListener('pointerup', function (e) {
+      if (!drag) return;
+      drag.end = cellAt(e);
+      paint();
+      var b = box();
+      drag = null; // the blocks stay highlighted until the next drag
+      openAdvertisePage(b);
+    });
+    el.addEventListener('pointercancel', function () { drag = null; paint(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drag) { drag = null; paint(); } // cancel mid-drag
+    });
+
+    build();
+  }
+
   function init() {
+    initAds();
     var sidebarEl = document.getElementById('sidebar');
     var mainEl = document.getElementById('main');
     // index.html is the home page; other pages set <body data-page="name">

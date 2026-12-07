@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 KNOWN_SECTIONS = {"about", "news", "publications", "tutorials", "talks", "responsibilities", "teaching"}
-PAGE_FILES = {"things", "mcdonalds"}  # separate pages (things.html, mcdonalds.html), not home-page sections
+PAGE_FILES = {"things", "mcdonalds", "advertise"}  # separate pages (things.html, mcdonalds.html, advertise.html), not home-page sections
 DATE_RE = re.compile(r"^\d{4}(-(0[1-9]|1[0-2])(-\d{2})?)?$")
 
 errors, warnings = [], []
